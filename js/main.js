@@ -1,221 +1,182 @@
-// ============================================
-// EUPHORIA — Application entry point
-// ============================================
-
-import * as THREE from 'three';
-import { CONFIG } from './config.js';
-import { PerformanceManager } from './systems/performanceManager.js';
-import { SceneManager } from './sceneManager.js';
-import { EntranceScene } from './scenes/entrance.js';
+console.log('[EUPHORIA] Main application starting...');
 
 class Euphoria {
-  constructor() {
-    this.clock = new THREE.Clock();
-    this.isRunning = false;
-    this.isPageVisible = true;
-
+  constructor(){
     console.log('[EUPHORIA] Initializing...');
+    this.clock=new THREE.Clock(); this.currentScene='entrance'; this.flowers=[]; this.frames=[];
+    this.sceneEnterTime=0;
 
-    try {
-      // 1. Performance detection
-      this.perfManager = new PerformanceManager();
+    this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    this.renderer.setSize(window.innerWidth,window.innerHeight);
+    this.renderer.setClearColor(window.CONFIG.palette.deepViolet,1);
+    this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+    document.getElementById('webgl-canvas').appendChild(this.renderer.domElement);
 
-      if (!this.perfManager.webglAvailable) {
-        console.warn('[EUPHORIA] WebGL not available');
-        this._showFallback();
-        return;
+    this.scene=new THREE.Scene();
+    this.scene.background=new THREE.Color(window.CONFIG.palette.deepViolet);
+    this.scene.fog=new THREE.FogExp2(window.CONFIG.palette.deepViolet,0.04);
+    this.camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,100);
+    const cs=window.CONFIG.entrance.cameraStart; this.camera.position.set(cs.x,cs.y,cs.z);
+
+    this.scene.add(new THREE.AmbientLight(0x6a4a8a,0.6));
+    this.pinkLight=new THREE.PointLight(window.CONFIG.palette.dreamPink,2.5,20,1.5); this.pinkLight.position.set(2,3,3); this.scene.add(this.pinkLight);
+    const lav=new THREE.PointLight(window.CONFIG.palette.softLavender,1.5,20,1.5); lav.position.set(-3,2,-2); this.scene.add(lav);
+    this.goldLight=new THREE.PointLight(window.CONFIG.palette.warmGold,0,18,1.5); this.goldLight.position.set(0,3,-4); this.scene.add(this.goldLight);
+
+    this.butterfly=new Butterfly(); this.particles=new ParticleField(400);
+    this.butterfly.group.visible=false;
+    this.scene.add(this.butterfly.group); this.scene.add(this.particles.points);
+
+    this.ground=new THREE.Mesh(new THREE.CircleGeometry(15,64), new THREE.MeshStandardMaterial({color:0x150824,roughness:.9,metalness:.1}));
+    this.ground.rotation.x=-Math.PI/2; this.ground.visible=false; this.scene.add(this.ground);
+
+    // orbit state
+    this.cameraTarget=new THREE.Vector3(0,1.3,0); this.cameraRadius=10; this.cameraTheta=0; this.cameraPhi=Math.PI/3;
+    this.isDragging=false; this.moved=false; this.downPos={x:0,y:0}; this.prevPos={x:0,y:0};
+
+    this.raycaster=new THREE.Raycaster(); this.pointer=new THREE.Vector2();
+
+    // UI refs
+    this.enterBtn=document.getElementById('enter-garden-btn');
+    this.toMemoriesBtn=document.getElementById('to-memories-btn');
+    this.toLetterBtn=document.getElementById('to-letter-btn');
+    this.msgOverlay=document.getElementById('message-overlay');
+    this.msgText=document.getElementById('flower-message');
+    this.viewer=document.getElementById('photo-viewer');
+    this.viewerImg=document.getElementById('viewer-img');
+    this.viewerPlaceholder=document.getElementById('viewer-placeholder');
+    this.viewerCaption=document.getElementById('viewer-caption');
+
+    this.enterBtn.addEventListener('click',()=>this.transitionTo('garden'));
+    this.toMemoriesBtn.addEventListener('click',()=>this.transitionTo('memories'));
+    this.toLetterBtn.addEventListener('click',()=>{ console.log('[EUPHORIA] Letter stub (Milestone 04)'); });
+    document.getElementById('close-message').addEventListener('click',()=>this.msgOverlay.classList.remove('active'));
+    document.getElementById('close-viewer').addEventListener('click',()=>this.viewer.classList.remove('active'));
+
+    this._setupControls();
+    window.addEventListener('resize',()=>{ this.camera.aspect=window.innerWidth/window.innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(window.innerWidth,window.innerHeight); });
+
+    this._hideLoading(); this._startExperience(); this._animate();
+  }
+
+  _setupControls(){
+    const el=this.renderer.domElement;
+    const down=(e)=>{ const p=e.touches?e.touches[0]:e; this.isDragging=true; this.moved=false; this.downPos={x:p.clientX,y:p.clientY}; this.prevPos={x:p.clientX,y:p.clientY}; };
+    const move=(e)=>{ if(!this.isDragging) return; const p=e.touches?e.touches[0]:e;
+      const dx=p.clientX-this.prevPos.x, dy=p.clientY-this.prevPos.y;
+      if(Math.hypot(p.clientX-this.downPos.x,p.clientY-this.downPos.y)>8) this.moved=true;
+      if(this.currentScene==='garden'||this.currentScene==='memories'){
+        this.cameraTheta-=dx*0.005;
+        if(this.currentScene==='garden'){ this.cameraPhi=Math.max(0.2,Math.min(Math.PI/2-0.1,this.cameraPhi-dy*0.005)); }
+        else { this.cameraTheta=Math.max(-0.6,Math.min(0.6,this.cameraTheta)); }
       }
-
-      // 2. Three.js core
-      this._initRenderer();
-      this._initScene();
-      this._initCamera();
-      this._initLights();
-
-      // 3. Scene manager
-      this.sceneManager = new SceneManager(
-        this.scene, this.camera, this.perfManager
-      );
-
-      // 4. Register scenes
-      this.entranceScene = new EntranceScene(
-        this.scene, this.camera, this.perfManager
-      );
-      this.sceneManager.register('entrance', this.entranceScene);
-
-      // 5. Lifecycle hooks
-      this._bindEvents();
-      
-      console.log('[EUPHORIA] Initialization complete, starting...');
-      
-      this._hideLoading();
-      this._start();
-      this._beginExperience();
-      
-    } catch (error) {
-      console.error('[EUPHORIA] Initialization failed:', error);
-      this._showFallback();
-    }
-  }
-
-  _initRenderer() {
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    this.renderer.setPixelRatio(this.perfManager.pixelRatio);
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setClearColor(CONFIG.palette.deepViolet, 1);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
-
-    const container = document.getElementById('webgl-canvas');
-    if (!container) {
-      throw new Error('webgl-canvas container not found');
-    }
-    container.appendChild(this.renderer.domElement);
-  }
-
-  _initScene() {
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(CONFIG.palette.deepViolet);
-  }
-
-  _initCamera() {
-    const aspect = window.innerWidth / window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
-    const cam = CONFIG.camera.entrance;
-    this.camera.position.set(cam.position.x, cam.position.y, cam.position.z);
-    this.camera.lookAt(cam.target.x, cam.target.y, cam.target.z);
-  }
-
-  _initLights() {
-    const hemi = new THREE.HemisphereLight(
-      CONFIG.palette.softLavender,
-      CONFIG.palette.deepViolet,
-      0.3
-    );
-    this.scene.add(hemi);
-  }
-
-  _bindEvents() {
-    window.addEventListener('resize', () => this._onResize());
-
-    document.addEventListener('visibilitychange', () => {
-      this.isPageVisible = !document.hidden;
-      if (this.isPageVisible) this.clock.getDelta();
-    });
-  }
-
-  _onResize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  }
-
-  _hideLoading() {
-    const fill = document.getElementById('loading-bar-fill');
-    const loadingScreen = document.getElementById('loading-screen');
-    
-    if (!fill || !loadingScreen) {
-      console.warn('[EUPHORIA] Loading elements not found');
-      return;
-    }
-
-    let progress = 0;
-    const tick = () => {
-      progress += Math.random() * 25 + 10;
-      if (progress > 100) progress = 100;
-      
-      fill.style.width = progress + '%';
-      console.log(`[EUPHORIA] Loading: ${progress.toFixed(0)}%`);
-      
-      if (progress < 100) {
-        setTimeout(tick, 180);
-      } else {
-        console.log('[EUPHORIA] Loading complete');
-        setTimeout(() => {
-          loadingScreen.classList.remove('active');
-          console.log('[EUPHORIA] Loading screen dismissed');
-        }, 400);
-      }
+      this.prevPos={x:p.clientX,y:p.clientY};
     };
-    
-    setTimeout(tick, 200);
+    const up=(e)=>{ if(!this.isDragging) return; this.isDragging=false; if(!this.moved) this._handleTap(e); };
+    el.addEventListener('mousedown',down); window.addEventListener('mousemove',move); window.addEventListener('mouseup',up);
+    el.addEventListener('touchstart',down,{passive:true}); el.addEventListener('touchmove',move,{passive:true}); window.addEventListener('touchend',up);
+  }
 
-    // Safety timeout: force dismiss after 5 seconds
-    setTimeout(() => {
-      if (loadingScreen.classList.contains('active')) {
-        console.warn('[EUPHORIA] Force-dismissing loading screen');
-        loadingScreen.classList.remove('active');
+  _handleTap(e){
+    const rect=this.renderer.domElement.getBoundingClientRect();
+    const cx=e.changedTouches?e.changedTouches[0].clientX:e.clientX;
+    const cy=e.changedTouches?e.changedTouches[0].clientY:e.clientY;
+    this.pointer.x=((cx-rect.left)/rect.width)*2-1;
+    this.pointer.y=-((cy-rect.top)/rect.height)*2+1;
+    this.raycaster.setFromCamera(this.pointer,this.camera);
+
+    if(this.currentScene==='garden'){
+      const meshes=[]; this.flowers.forEach(f=>f.group.traverse(c=>{ if(c.isMesh) meshes.push(c); }));
+      const hit=this.raycaster.intersectObjects(meshes);
+      if(hit.length){ let o=hit[0].object; while(o.parent && !this.flowers.find(f=>f.group===o)) o=o.parent;
+        const fl=this.flowers.find(f=>f.group===o); if(fl){ this.msgText.textContent=fl.message; this.msgOverlay.classList.add('active'); } }
+    } else if(this.currentScene==='memories'){
+      const planes=this.frames.map(f=>f.plane);
+      const hit=this.raycaster.intersectObjects(planes);
+      if(hit.length){ const fr=hit[0].object.userData.frame; if(fr) this._openViewer(fr.photo); }
+    }
+  }
+
+  _openViewer(photo){
+    this.viewerCaption.textContent=photo.caption||'';
+    if(photo.src){
+      this.viewerImg.src=photo.src; this.viewerImg.style.display='block'; this.viewerPlaceholder.classList.remove('show');
+      this.viewerImg.onerror=()=>{ this.viewerImg.style.display='none'; this.viewerPlaceholder.classList.add('show'); };
+    } else {
+      this.viewerImg.style.display='none'; this.viewerPlaceholder.classList.add('show');
+    }
+    this.viewer.classList.add('active');
+  }
+
+  _hideLoading(){
+    const fill=document.getElementById('loading-bar-fill'), ls=document.getElementById('loading-screen');
+    let pr=0; const tick=()=>{ pr+=Math.random()*25+10; if(pr>100)pr=100; fill.style.width=pr+'%'; if(pr<100) setTimeout(tick,180); else setTimeout(()=>ls.classList.remove('active'),400); };
+    setTimeout(tick,200); setTimeout(()=>{ if(ls.classList.contains('active')) ls.classList.remove('active'); },5000);
+  }
+
+  _startExperience(){
+    setTimeout(()=>{
+      const cfg=window.CONFIG.entrance;
+      this.butterfly.group.visible=true;
+      this.butterfly.beginFlight(new THREE.Vector3(cfg.butterflyStart.x,cfg.butterflyStart.y,cfg.butterflyStart.z), new THREE.Vector3(cfg.butterflyEnd.x,cfg.butterflyEnd.y,cfg.butterflyEnd.z), cfg.butterflyFlightDuration);
+      this._cameraDollyActive=true; this._cameraDollyStart={...cfg.cameraStart}; this._cameraDollyEnd={...cfg.cameraEnd}; this._cameraDollyDuration=cfg.butterflyFlightDuration; this._cameraDollyElapsed=0;
+      const el=document.getElementById('scene-entrance'); el.classList.add('active'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('reveal')));
+    },1200);
+  }
+
+  transitionTo(name){
+    const prev=document.getElementById('scene-'+this.currentScene);
+    if(prev) prev.classList.remove('active','reveal');
+    this.currentScene=name;
+    const next=document.getElementById('scene-'+name);
+    next.classList.add('active'); requestAnimationFrame(()=>requestAnimationFrame(()=>next.classList.add('reveal')));
+
+    if(name==='garden'){
+      this.ground.visible=true;
+      if(this.flowers.length===0){ for(let i=0;i<40;i++){ const a=Math.random()*Math.PI*2, r=2+Math.random()*8; const f=new Flower(Math.cos(a)*r,Math.sin(a)*r); this.flowers.push(f); this.scene.add(f.group); } }
+      this.cameraTarget.set(0,1.0,0); this.cameraRadius=8; this.cameraTheta=0; this.cameraPhi=Math.PI/3.5;
+      this.goldLight.intensity=0;
+    }
+    if(name==='memories'){
+      this.ground.visible=false;
+      if(this.frames.length===0){
+        const n=window.PHOTOS.length;
+        for(let i=0;i<n;i++){ const t=(i/(n-1))-0.5; const x=t*5.2; const y=1.1+Math.sin(i*1.3)*0.5; const z=-1.5-Math.abs(t)*1.2;
+          const fr=new PhotoFrame(window.PHOTOS[i],x,y,z,i%3,i); this.frames.push(fr); this.scene.add(fr.group); }
       }
-    }, 5000);
-  }
-
-  _start() {
-    this.isRunning = true;
-    this.clock.start();
-    this._animate();
-  }
-
-  _animate() {
-    if (!this.isRunning) return;
-    requestAnimationFrame(() => this._animate());
-
-    if (!this.isPageVisible) return;
-
-    const delta = this.clock.getDelta();
-    const elapsed = this.clock.getElapsedTime();
-    const clampedDelta = Math.min(delta, 0.1);
-
-    try {
-      this.sceneManager.update(elapsed, clampedDelta);
-      this.renderer.render(this.scene, this.camera);
-    } catch (error) {
-      console.error('[EUPHORIA] Render error:', error);
+      this.sceneEnterTime=this.clock.getElapsedTime();
+      this.cameraTarget.set(0,1.2,-1); this.cameraRadius=6.5; this.cameraTheta=0; this.cameraPhi=Math.PI/2.4;
+      this.goldLight.intensity=1.2;
     }
   }
 
-  async _beginExperience() {
-    console.log('[EUPHORIA] Beginning experience...');
-    await new Promise(r => setTimeout(r, 1200));
-    
-    try {
-      await this.sceneManager.transitionTo('entrance');
-      console.log('[EUPHORIA] Entrance scene loaded');
-    } catch (error) {
-      console.error('[EUPHORIA] Failed to load entrance:', error);
+  _updateCamera(delta){
+    if(this.currentScene==='entrance' && this._cameraDollyActive){
+      this._cameraDollyElapsed+=delta; // THE FIX: Use passed delta, not clock.getDelta()
+      const t=Math.min(this._cameraDollyElapsed/this._cameraDollyDuration,1); const e=1-Math.pow(1-t,3);
+      const s=this._cameraDollyStart, en=this._cameraDollyEnd;
+      this.camera.position.set(s.x+(en.x-s.x)*e, s.y+(en.y-s.y)*e, s.z+(en.z-s.z)*e); this.camera.lookAt(0,1.3,0);
+      if(t>=1){ this._cameraDollyActive=false; this.enterBtn.disabled=false; }
+    } else if(this.currentScene==='garden' || this.currentScene==='memories'){
+      const x=this.cameraTarget.x+this.cameraRadius*Math.sin(this.cameraPhi)*Math.cos(this.cameraTheta);
+      const y=this.cameraTarget.y+this.cameraRadius*Math.cos(this.cameraPhi);
+      const z=this.cameraTarget.z+this.cameraRadius*Math.sin(this.cameraPhi)*Math.sin(this.cameraTheta);
+      this.camera.position.set(x,y,z); this.camera.lookAt(this.cameraTarget);
     }
   }
 
-  _showFallback() {
-    const fallback = document.getElementById('webgl-fallback');
-    const loading = document.getElementById('loading-screen');
-    if (fallback) fallback.hidden = false;
-    if (loading) loading.classList.remove('active');
+  _animate(){
+    requestAnimationFrame(()=>this._animate());
+    const delta=Math.min(this.clock.getDelta(),0.1); const elapsed=this.clock.getElapsedTime();
+    this.butterfly.update(elapsed,delta); this.particles.update(elapsed);
+    if(this.currentScene==='garden') this.flowers.forEach(f=>f.update(elapsed));
+    if(this.currentScene==='memories') this.frames.forEach(f=>f.update(elapsed, elapsed-this.sceneEnterTime));
+    if(this.pinkLight) this.pinkLight.intensity=2.5+Math.sin(elapsed*1.2)*0.3;
+    this._updateCamera(delta);
+    this.renderer.render(this.scene,this.camera);
   }
 }
 
-// Boot with error handling
-window.addEventListener('DOMContentLoaded', () => {
-  console.log('[EUPHORIA] DOM ready');
-  try {
-    window.__euphoria = new Euphoria();
-  } catch (error) {
-    console.error('[EUPHORIA] Fatal error:', error);
-  }
-});
-
-// Fallback if DOMContentLoaded already fired
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-  console.log('[EUPHORIA] DOM already ready, booting immediately');
-  try {
-    window.__euphoria = new Euphoria();
-  } catch (error) {
-    console.error('[EUPHORIA] Fatal error:', error);
-  }
-}
+window.addEventListener('DOMContentLoaded',()=>{ window.__euphoria=new Euphoria(); });
+if(document.readyState==='complete'||document.readyState==='interactive'){ window.__euphoria=new Euphoria(); }

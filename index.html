@@ -10,84 +10,82 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/scenes.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-    }
-  }
-  </script>
 </head>
 <body>
-  <!-- WebGL canvas target -->
   <div id="webgl-canvas"></div>
-
-  <!-- UI overlay (sits above the canvas) -->
   <div id="ui-overlay">
-
-    <!-- Loading screen -->
+    <!-- Loading -->
     <div id="loading-screen" class="screen active">
       <div class="loading-content">
         <div class="loading-glyph">✦</div>
         <div class="loading-text">Preparing your universe…</div>
-        <div class="loading-bar">
-          <div class="loading-bar-fill" id="loading-bar-fill"></div>
-        </div>
+        <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
       </div>
     </div>
 
     <!-- Scene 01: Entrance -->
-    <div id="scene-entrance" class="screen">
+    <div id="scene-entrance" class="screen interactive">
       <div class="entrance-content">
         <div class="entrance-overline">A little universe</div>
         <h1 class="entrance-title">For Belle</h1>
-        <p class="entrance-subtitle">
-          Created just for you.
-        </p>
+        <p class="entrance-subtitle">Created just for you.</p>
         <button id="enter-garden-btn" class="btn-primary" disabled>
-          <span>Enter the Garden</span>
-          <span class="btn-arrow">→</span>
+          <span>Enter the Garden</span><span class="btn-arrow">→</span>
         </button>
       </div>
     </div>
 
-    <!-- Scene 02: Garden (stub for Milestone 01) -->
+    <!-- Scene 02: Garden -->
     <div id="scene-garden" class="screen">
-      <div class="scene-placeholder">
-        <p>The Butterfly Garden</p>
-        <small>(arriving in Milestone 02)</small>
+      <div class="scene-title">The Butterfly Garden</div>
+      <div class="scene-hint">Tap a flower · drag to look around</div>
+      <button id="to-memories-btn" class="btn-primary nav-btn">
+        <span>View Our Memories</span><span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- Scene 03: Memories -->
+    <div id="scene-memories" class="screen">
+      <div class="scene-title">Our Little Memories</div>
+      <div class="scene-hint">Tap a frame to remember</div>
+      <button id="to-letter-btn" class="btn-primary nav-btn">
+        <span>Read the Letter</span><span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- Flower Message Overlay -->
+    <div id="message-overlay">
+      <div class="message-card">
+        <div class="message-text" id="flower-message">Some moments make the world feel a little brighter.</div>
+        <button class="message-close" id="close-message">Continue</button>
       </div>
     </div>
 
-    <!-- Scene 03–05 stubs -->
-    <div id="scene-memories" class="screen"><div class="scene-placeholder"><p>Memories</p></div></div>
-    <div id="scene-letter" class="screen"><div class="scene-placeholder"><p>Letter</p></div></div>
-    <div id="scene-finale" class="screen"><div class="scene-placeholder"><p>Finale</p></div></div>
-
-    <!-- Persistent audio toggle (hidden until audio exists) -->
-    <button id="audio-toggle" class="icon-btn" aria-label="Toggle audio" hidden>
-      <span class="audio-icon">♪</span>
-    </button>
-
-    <!-- WebGL fallback -->
-    <div id="webgl-fallback" class="screen" hidden>
-      <div class="fallback-content">
-        <h2>Your browser doesn't support WebGL</h2>
-        <p>Please try a modern browser like Chrome, Firefox, or Safari.</p>
+    <!-- Photo Viewer Overlay -->
+    <div id="photo-viewer">
+      <div class="viewer-inner">
+        <div class="viewer-frame">
+          <img id="viewer-img" class="viewer-img" alt="A shared memory" />
+          <div id="viewer-placeholder" class="viewer-placeholder">✦</div>
+        </div>
+        <div class="viewer-caption" id="viewer-caption"></div>
+        <button class="viewer-close" id="close-viewer">Close</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="js/main.js"></script>
+  <!-- Three.js Global Build (Avoids module/MIME issues on mobile servers) -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  
+  <!-- Application Scripts (Order matters for global scope) -->
+  <script src="js/config.js"></script>
+  <script src="js/objects/butterfly.js"></script>
+  <script src="js/objects/particles.js"></script>
+  <script src="js/objects/flower.js"></script>
+  <script src="js/objects/photoFrame.js"></script>
+  <script src="js/scenes/entrance.js"></script>
+  <script src="js/scenes/garden.js"></script>
+  <script src="js/scenes/memories.js"></script>
+  <script src="js/main.js"></script>
 </body>
-<script type="module">
-  try {
-    const THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
-    console.log('✅ Three.js loaded:', THREE.REVISION);
-  } catch (e) {
-    console.error('❌ Three.js failed to load:', e);
-  }
-</script>
 </html>
