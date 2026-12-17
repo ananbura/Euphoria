@@ -1,0 +1,302 @@
+/* ============================================
+   EUPHORIA — Base Styles
+   Dreamy Pink & Purple Fantasy
+   ============================================ */
+
+:root {
+  /* Palette */
+  --color-deep-violet: #1a0b2e;
+  --color-midnight-purple: #2d1b4e;
+  --color-soft-lavender: #b8a4d4;
+  --color-dream-pink: #ff9ecd;
+  --color-rose-gold: #e8b4bc;
+  --color-pearl-white: #f5efff;
+  --color-warm-gold: #ffd89c;
+
+  /* Derived */
+  --color-bg: var(--color-deep-violet);
+  --color-text: var(--color-pearl-white);
+  --color-accent: var(--color-dream-pink);
+  --color-glow: rgba(255, 158, 205, 0.4);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', 'Playfair Display', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: 'Great Vibes', cursive;
+
+  /* Timing */
+  --ease-smooth: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-dramatic: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-fast: 300ms;
+  --duration-medium: 700ms;
+  --duration-slow: 1400ms;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+/* WebGL canvas container */
+#webgl-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+#webgl-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* UI overlay */
+#ui-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#ui-overlay button,
+#ui-overlay a,
+#ui-overlay .interactive {
+  pointer-events: auto;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-slow) var(--ease-smooth),
+              visibility 0s linear var(--duration-slow);
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--duration-slow) var(--ease-smooth),
+              visibility 0s linear 0s;
+}
+
+/* Loading screen */
+#loading-screen {
+  background: radial-gradient(ellipse at center,
+    var(--color-midnight-purple) 0%,
+    var(--color-deep-violet) 70%,
+    #0a0418 100%);
+  z-index: 100;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.loading-glyph {
+  font-size: 2rem;
+  color: var(--color-accent);
+  margin-bottom: 1.5rem;
+  animation: pulse-glyph 2s ease-in-out infinite;
+  text-shadow: 0 0 20px var(--color-glow);
+}
+
+@keyframes pulse-glyph {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.loading-text {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--color-soft-lavender);
+  margin-bottom: 2rem;
+  text-transform: lowercase;
+  font-variant: small-caps;
+}
+
+.loading-bar {
+  width: 200px;
+  height: 1px;
+  background: rgba(184, 164, 212, 0.2);
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.loading-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,
+    transparent,
+    var(--color-accent),
+    transparent);
+  transition: width 400ms var(--ease-smooth);
+}
+
+/* Primary button */
+.btn-primary {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 2rem;
+  background: transparent;
+  border: 1px solid rgba(255, 158, 205, 0.4);
+  color: var(--color-pearl-white);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all var(--duration-medium) var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 158, 205, 0.15),
+    transparent);
+  transform: translateX(-100%);
+  transition: transform 800ms var(--ease-smooth);
+}
+
+.btn-primary:hover:not(:disabled)::before {
+  transform: translateX(100%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 30px rgba(255, 158, 205, 0.3),
+              inset 0 0 20px rgba(255, 158, 205, 0.08);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.btn-arrow {
+  transition: transform var(--duration-medium) var(--ease-smooth);
+}
+
+.btn-primary:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
+}
+
+/* Icon button (audio toggle) */
+.icon-btn {
+  pointer-events: auto;
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(26, 11, 46, 0.5);
+  border: 1px solid rgba(184, 164, 212, 0.3);
+  color: var(--color-soft-lavender);
+  font-size: 1.1rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all var(--duration-fast) var(--ease-smooth);
+  z-index: 50;
+}
+
+.icon-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Scene placeholder (for unbuilt scenes) */
+.scene-placeholder {
+  text-align: center;
+  color: var(--color-soft-lavender);
+  font-family: var(--font-display);
+  opacity: 0.5;
+}
+
+.scene-placeholder p {
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+}
+
+.scene-placeholder small {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Fallback */
+#webgl-fallback {
+  background: var(--color-bg);
+  z-index: 200;
+}
+
+.fallback-content {
+  text-align: center;
+  padding: 2rem;
+  max-width: 400px;
+}
+
+.fallback-content h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  margin-bottom: 1rem;
+  color: var(--color-accent);
+}
+
+.fallback-content p {
+  color: var(--color-soft-lavender);
+  line-height: 1.6;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

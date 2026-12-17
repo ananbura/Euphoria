@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a0b2e" />
+  <title>EUPHORIA — For Belle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/scenes.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- WebGL canvas target -->
+  <div id="webgl-canvas"></div>
+
+  <!-- UI overlay (sits above the canvas) -->
+  <div id="ui-overlay">
+
+    <!-- Loading screen -->
+    <div id="loading-screen" class="screen active">
+      <div class="loading-content">
+        <div class="loading-glyph">✦</div>
+        <div class="loading-text">Preparing your universe…</div>
+        <div class="loading-bar">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 01: Entrance -->
+    <div id="scene-entrance" class="screen">
+      <div class="entrance-content">
+        <div class="entrance-overline">A little universe</div>
+        <h1 class="entrance-title">For Belle</h1>
+        <p class="entrance-subtitle">
+          Created just for you.
+        </p>
+        <button id="enter-garden-btn" class="btn-primary" disabled>
+          <span>Enter the Garden</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scene 02: Garden (stub for Milestone 01) -->
+    <div id="scene-garden" class="screen">
+      <div class="scene-placeholder">
+        <p>The Butterfly Garden</p>
+        <small>(arriving in Milestone 02)</small>
+      </div>
+    </div>
+
+    <!-- Scene 03–05 stubs -->
+    <div id="scene-memories" class="screen"><div class="scene-placeholder"><p>Memories</p></div></div>
+    <div id="scene-letter" class="screen"><div class="scene-placeholder"><p>Letter</p></div></div>
+    <div id="scene-finale" class="screen"><div class="scene-placeholder"><p>Finale</p></div></div>
+
+    <!-- Persistent audio toggle (hidden until audio exists) -->
+    <button id="audio-toggle" class="icon-btn" aria-label="Toggle audio" hidden>
+      <span class="audio-icon">♪</span>
+    </button>
+
+    <!-- WebGL fallback -->
+    <div id="webgl-fallback" class="screen" hidden>
+      <div class="fallback-content">
+        <h2>Your browser doesn't support WebGL</h2>
+        <p>Please try a modern browser like Chrome, Firefox, or Safari.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+<script type="module">
+  try {
+    const THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+    console.log('✅ Three.js loaded:', THREE.REVISION);
+  } catch (e) {
+    console.error('❌ Three.js failed to load:', e);
+  }
+</script>
+</html>
