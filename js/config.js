@@ -13,7 +13,7 @@ window.PHOTOS = [
   { src: '../assets/images/Start.jpg', caption: 'It was just a week, but it had hope.' },
   { src: '../assets/images/Weight.jpg', caption: 'You think yourself like a real heavy, but you weren\'t that much.' },
   { src: '../assets/images/Fav.jpg', caption: 'One of the best and my most favorite day. I think it\'s your fav too.' },
-  { src: '../assets/images/Didit.jpg', caption: 'We did it, finished one season of our life together.' },
+  { src: '../assets/images/Didit.webp', caption: 'We did it, finished one season of our life together.' },
   { src: '../assets/images/Selfie.jpg', caption: 'Cute selfie, look at you how gorgeous you are.' },
   { src: '../assets/images/Hottie.jpg', caption: 'Too hot, you made me fall for you again.' },
 ];
