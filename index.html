@@ -13,6 +13,7 @@
 </head>
 <body>
   <div id="webgl-canvas"></div>
+
   <div id="ui-overlay">
     <!-- Loading -->
     <div id="loading-screen" class="screen active">
@@ -22,6 +23,8 @@
         <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
       </div>
     </div>
+
+    <button id="audio-toggle" aria-label="Toggle audio">♪</button>
 
     <!-- Scene 01: Entrance -->
     <div id="scene-entrance" class="screen interactive">
@@ -53,7 +56,26 @@
       </button>
     </div>
 
-    <!-- Flower Message Overlay -->
+    <!-- Scene 04: Letter -->
+    <div id="scene-letter" class="screen">
+      <div class="scene-title">A Letter for Belle</div>
+      <div class="scene-hint">Tap the envelope to open</div>
+    </div>
+
+    <!-- Scene 05: Finale -->
+    <div id="scene-finale" class="screen">
+      <div class="finale-content">
+        <div class="finale-pretitle">Wishing you a day filled with</div>
+        <div class="finale-title-script">Happy Birthday</div>
+        <div class="finale-title-name">Belle</div>
+        <p class="finale-subtitle">May your world always be filled with beautiful moments, unexpected happiness, and endless reasons to smile.</p>
+        <button id="replay-btn" class="btn-primary btn-replay">
+          <span>Experience Again</span><span>↺</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Flower message popup -->
     <div id="message-overlay">
       <div class="message-card">
         <div class="message-text" id="flower-message">Some moments make the world feel a little brighter.</div>
@@ -61,7 +83,7 @@
       </div>
     </div>
 
-    <!-- Photo Viewer Overlay -->
+    <!-- Enlarged photo viewer -->
     <div id="photo-viewer">
       <div class="viewer-inner">
         <div class="viewer-frame">
@@ -72,20 +94,40 @@
         <button class="viewer-close" id="close-viewer">Close</button>
       </div>
     </div>
+
+    <!-- Letter overlay -->
+    <div id="letter-overlay">
+      <div class="letter-container">
+        <div class="letter-paper">
+          <div class="letter-content">
+            <div class="letter-salutation">My Dearest Belle,</div>
+            <p class="letter-body">As I built this little universe for you, I realized that no amount of code, particles, or glowing butterflies could truly capture what you mean to me. But I wanted to try.</p>
+            <p class="letter-body">Every flower in that garden holds a wish for your happiness. Every frame in that gallery is a reminder of how much light you bring into my world. You make the ordinary feel magical, just by being you.</p>
+            <p class="letter-body">On your birthday, I want you to know that you are loved more than words in a letter could ever say. May this year bring you as much joy as you give to everyone around you.</p>
+            <div class="letter-signoff">Forever yours,<br>Me</div>
+          </div>
+          <div class="letter-footer">
+            <button class="btn-letter" id="to-finale-btn">
+              <span>Continue to the Finale</span><span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Three.js Global Build (Avoids module/MIME issues on mobile servers) -->
+  <!-- Three.js global build (works on any static server, no module/MIME issues) -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  
-  <!-- Application Scripts (Order matters for global scope) -->
+
+  <!-- App scripts — load order matters -->
   <script src="js/config.js"></script>
   <script src="js/objects/butterfly.js"></script>
   <script src="js/objects/particles.js"></script>
+  <script src="js/objects/petalField.js"></script>
   <script src="js/objects/flower.js"></script>
   <script src="js/objects/photoFrame.js"></script>
-  <script src="js/scenes/entrance.js"></script>
-  <script src="js/scenes/garden.js"></script>
-  <script src="js/scenes/memories.js"></script>
+  <script src="js/objects/envelope.js"></script>
+  <script src="js/systems/audioManager.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

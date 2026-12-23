@@ -10,7 +10,7 @@ window.Butterfly = class Butterfly {
   _buildBody() {
     const g = new THREE.CapsuleGeometry(0.06, 0.35, 4, 8);
     const m = new THREE.MeshStandardMaterial({ color: window.CONFIG.palette.roseGold, emissive: window.CONFIG.palette.dreamPink, emissiveIntensity: 0.6, roughness: 0.4, metalness: 0.3 });
-    const body = new THREE.Mesh(g, m); body.rotation.x = Math.PI / 2; this.group.add(body);
+    const body = new THREE.Mesh(g, m); body.rotation.x = 0; this.group.add(body);
   }
   _buildWings() {
     const s = new THREE.Shape();

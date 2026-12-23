@@ -42,10 +42,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--colo
 .message-close, .viewer-close { pointer-events: auto; background: transparent; border: 1px solid var(--color-soft-lavender); color: var(--color-soft-lavender); padding: .5rem 1.5rem; font-family: var(--font-body); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: all .3s ease; margin-top: 1rem; }
 .message-close:hover, .viewer-close:hover { border-color: var(--color-dream-pink); color: var(--color-dream-pink); }
 
-/* Photo Viewer Specifics */
+/* Photo viewer */
 .viewer-inner { display: flex; flex-direction: column; align-items: center; max-width: 92vw; max-height: 88vh; background: transparent; border: none; box-shadow: none; padding: 0; }
 .viewer-frame { position: relative; border: 1px solid rgba(255,158,205,.5); border-radius: 6px; padding: 8px; background: rgba(45,27,78,.6); box-shadow: 0 0 60px rgba(255,158,205,.25), 0 20px 60px rgba(0,0,0,.6); margin-bottom: 1rem; }
 .viewer-img { display: block; max-width: 84vw; max-height: 56vh; width: auto; height: auto; border-radius: 3px; object-fit: contain; background: #0a0418; }
 .viewer-placeholder { display: none; max-width: 84vw; width: 320px; max-height: 56vh; aspect-ratio: 4/3; border-radius: 3px; align-items: center; justify-content: center; font-size: 3rem; color: rgba(255,255,255,.5); text-shadow: 0 0 20px rgba(255,158,205,.4); background: linear-gradient(135deg, #3a1d5c, #ff9ecd); }
 .viewer-placeholder.show { display: flex; }
 .viewer-caption { font-family: var(--font-script); font-size: clamp(1.4rem,5vw,2rem); color: var(--color-rose-gold); text-align: center; line-height: 1.4; max-width: 90vw; }
+
+/* Audio toggle */
+#audio-toggle { position: absolute; top: 1.5rem; right: 1.5rem; width: 44px; height: 44px; border-radius: 50%; background: rgba(26,11,46,0.5); border: 1px solid rgba(184,164,212,0.3); color: var(--color-soft-lavender); font-size: 1.2rem; cursor: pointer; backdrop-filter: blur(10px); transition: all 0.3s ease; z-index: 50; display: none; align-items: center; justify-content: center; }
+#audio-toggle:hover { border-color: var(--color-dream-pink); color: var(--color-dream-pink); }
+#audio-toggle.active { border-color: var(--color-dream-pink); color: var(--color-dream-pink); box-shadow: 0 0 15px rgba(255,158,205,0.3); }
